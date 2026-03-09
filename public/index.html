@@ -1,94 +1,43 @@
 <!DOCTYPE html>
-<html>
+<html lang="en">
 <head>
-<title>Private Love Dashboard</title>
-<style>
-body{font-family:Arial;background:#111;color:white;margin:0;text-align:center}
-#loginBox{margin-top:100px}
-input,button{padding:8px;margin:5px;border-radius:6px;border:none}
-button{cursor:pointer;background:#ff4e8a;color:white}
-#dashboard{display:none;padding:20px}
-.grid{display:flex;flex-wrap:wrap;justify-content:center}
-.card{margin:10px;background:#222;padding:10px;border-radius:10px}
-img,video{width:200px;border-radius:10px}
-</style>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Private Gallery</title>
+<link rel="stylesheet" href="style.css">
 </head>
 <body>
 
-<div id="loginBox">
-<h2>🔐 Login</h2>
-<input id="username" placeholder="username"><br>
-<input id="password" type="password" placeholder="password"><br>
-<button onclick="login()">Login</button>
+<h2>Private Gallery</h2>
+
+<div class="top-bar">
+  <div id="dropArea">Drag & Drop files here or click to upload</div>
+  <input type="file" id="fileInput" multiple style="display:none">
+  <button onclick="toggleDarkMode()">Dark Mode</button>
+  <button onclick="logout()" id="logoutBtn">Logout</button>
 </div>
 
-<div id="dashboard">
-<h2>❤️ Private Gallery ❤️</h2>
-<button onclick="logout()">Logout</button>
-<br><br>
-<input type="file" id="file">
-<button onclick="upload()">Upload</button>
-<hr>
-<div class="grid" id="gallery"></div>
+<div id="tabs">
+  <button onclick="showCategory('images')">Images</button>
+  <button onclick="showCategory('videos')">Videos</button>
+  <button onclick="showCategory('audio')">Audio</button>
+  <button onclick="showCategory('docs')">Documents</button>
 </div>
 
-<script>
-async function login(){
-  const res = await fetch("/login",{
-    method:"POST",
-    headers:{"Content-Type":"application/json"},
-    body:JSON.stringify({
-      username:username.value,
-      password:password.value
-    })
-  });
-  const text = await res.text();
-  if(text==="OK"){
-    loginBox.style.display="none";
-    dashboard.style.display="block";
-    loadMedia();
-  }else alert("Wrong login");
-}
+<div id="galleryView">
+  <button onclick="backToTabs()" id="backBtn" style="display:none;">← Back</button>
+  <input type="text" id="searchInput" placeholder="Search..." oninput="filterFiles()" style="display:none">
+  <div id="galleryContainer" class="media-container"></div>
+</div>
 
-async function logout(){
-  await fetch("/logout");
-  location.reload();
-}
+<!-- Modal -->
+<div id="modal">
+  <span class="close" onclick="closeModal()">&times;</span>
+  <button onclick="prevMedia()">❮</button>
+  <button onclick="nextMedia()">❯</button>
+  <div id="modalContent"></div>
+</div>
 
-async function loadMedia(){
-  const res = await fetch("/media");
-  const data = await res.json();
-  gallery.innerHTML="";
-  data.forEach(m=>{
-    const div=document.createElement("div");
-    div.className="card";
-    if(m.type.startsWith("image")){
-      div.innerHTML=`<img src="/uploads/${m.filename}"><br>
-      <button onclick="del(${m.id})">Delete</button>`;
-    }else{
-      div.innerHTML=`<video src="/uploads/${m.filename}" controls></video><br>
-      <button onclick="del(${m.id})">Delete</button>`;
-    }
-    gallery.appendChild(div);
-  });
-}
-
-async function upload(){
-  const file=document.getElementById("file").files[0];
-  const fd=new FormData();
-  fd.append("file",file);
-  await fetch("/upload",{method:"POST",body:fd});
-  loadMedia();
-}
-
-async function del(id){
-  await fetch("/delete",{method:"POST",
-    headers:{"Content-Type":"application/json"},
-    body:JSON.stringify({id})
-  });
-  loadMedia();
-}
-</script>
-
+<script src="script.js"></script>
 </body>
 </html>
